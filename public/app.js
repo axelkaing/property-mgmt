@@ -1595,7 +1595,7 @@ function showAddPayment() {
     const payMonth = S.data.payMonth || ym();
     const tenantOpts = tenants
       .filter(t_ => t_.active === 1 || (t_.contract_end && t_.contract_end >= payMonth))
-      .map(t_ => `<option value="${t_.id}">${fmtUnit(t_.property_code, t_.room_label)} — ${t_.name}</option>`)
+      .map(t_ => `<option value="${t_.id}">${fmtUnit(t_.property_code, t_.room_label)} — ${t_.name}${t_.active === 0 ? ' (old)' : ''}</option>`)
       .join('');
 
     openModal(t('add_payment'), `
