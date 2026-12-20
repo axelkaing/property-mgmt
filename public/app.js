@@ -936,7 +936,11 @@ function togglePrevTenant(el) {
 
 function openArchiveTenant(tenantId, roomId) {
   const u = window._tenantDirData[roomId];
-  const today = new Date().toISOString().slice(0, 10);
+  // Pre-fill with the tenant's existing contract end; fall back to today's LOCAL date (not UTC).
+  const now = new Date();
+  const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const contractEnd = u?.contract_end || '';
+  const defaultMoveOut = contractEnd || localToday;
   window._archiveTenantId = tenantId;
   openModal(`📦 ${t('archive_tenant')} — ${escHtml(u?.name || '')}`, `
     <div style="margin-bottom:16px">
@@ -944,7 +948,8 @@ function openArchiveTenant(tenantId, roomId) {
     </div>
     <div class="form-group">
       <label>${t('move_out_date_lbl')}</label>
-      <input type="date" id="archive-moveout-date" value="${today}" />
+      <input type="date" id="archive-moveout-date" value="${escHtml(defaultMoveOut)}" />
+      <span style="color:var(--muted);font-size:13px;margin-left:8px">${t('lease_end_lbl')}: ${contractEnd ? escHtml(contractEnd) : '–'}</span>
     </div>
     <div class="modal-actions">
       <button type="button" class="btn btn-ghost" onclick="closeModal()">${t('cancel')}</button>
